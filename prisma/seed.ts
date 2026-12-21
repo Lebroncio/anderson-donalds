@@ -8,6 +8,13 @@ const prismaClient = new PrismaClient({
 });
 
 const main = async () => {
+  // Só popula um banco vazio: no deploy o seed roda a cada build e não pode
+  // apagar os pedidos de clientes. Para recriar tudo, use SEED_RESET=1.
+  const existing = await prismaClient.restaurant.count();
+  if (existing > 0 && process.env.SEED_RESET !== "1") {
+    console.log("Seed ignorado: o banco já tem dados.");
+    return;
+  }
   await prismaClient.$transaction(async (tx: any) => {
     await tx.restaurant.deleteMany();
     const restaurant = await tx.restaurant.create({

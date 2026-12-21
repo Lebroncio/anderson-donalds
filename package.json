@@ -9,7 +9,8 @@
     "lint": "next lint",
     "postinstall": "prisma generate",
     "test:e2e": "python3 tests/e2e_pedido.py",
-    "test:webhook": "node tests/webhook-assinatura.js"
+    "test:webhook": "node tests/webhook-assinatura.js",
+    "vercel-build": "DATABASE_URL=${DATABASE_URL_UNPOOLED:-$DATABASE_URL} prisma migrate deploy && DATABASE_URL=${DATABASE_URL_UNPOOLED:-$DATABASE_URL} prisma db seed && next build"
   },
   "prisma": {
     "seed": "ts-node ./prisma/seed.ts"
