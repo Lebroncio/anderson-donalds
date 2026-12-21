@@ -14,6 +14,11 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false, // não anuncia que o servidor é Next.js
+  // O Prisma (engine "client") carrega um arquivo .wasm em tempo de execução;
+  // sem isto a Vercel não o empacota junto com as funções do servidor.
+  outputFileTracingIncludes: {
+    "/**/*": ["./node_modules/.prisma/client/**/*"],
+  },
   images: {
     // Só aceita imagens do servidor de arquivos usado pelo cardápio.
     remotePatterns: [{ protocol: "https", hostname: "u9a6wmr3as.ufs.sh" }],
