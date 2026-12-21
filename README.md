@@ -68,6 +68,10 @@ Para o pagamento, crie uma conta no Stripe, use as chaves de **teste** (`sk_test
 
 <!-- Prints em tests/prints/ após rodar o teste, ou em docs/ -->
 
+## 🎓 Certificado
+
+Bootcamp Self Checkout — Full Stack Club · 18 horas · concluído em 21/12/2026.
+
 ## 🙏 Créditos
 
 Layout (Figma), cardápio e estrutura base do projeto: Full Stack Club / Full Stack Week. Nome, adaptações e melhorias de segurança: Anderson.
