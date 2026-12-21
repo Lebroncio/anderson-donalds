@@ -2,6 +2,8 @@
 
 App de autoatendimento (self checkout) para lanchonete: o cliente escolhe se vai comer no local ou levar, monta o pedido pelo cardápio, informa nome e CPF e acompanha o status em "Meus pedidos". O pagamento online usa o Stripe em modo de teste.
 
+🌐 **Teste agora:** https://anderson-donalds.vercel.app (abra no celular e use "Adicionar à tela inicial" para instalar como app)
+
 Projeto desenvolvido a partir do **Bootcamp Self Checkout** do [Full Stack Club](https://fullstackclub.com.br), com melhorias de segurança feitas por mim (veja abaixo).
 
 ## 🛠️ Tecnologias
@@ -38,7 +40,7 @@ Meu foco de carreira é segurança, então fui além do projeto original nestes 
 | **Segredos no código** | Chaves do banco e do Stripe só em variáveis de ambiente. O `.env` está no `.gitignore` e há um `.env.example` sem valores. |
 | **Dependências vulneráveis** | Next.js atualizado de 15.1.6 (com falhas conhecidas) para 15.5.x. Rodei `npm audit fix`. |
 | **Cabeçalhos HTTP** | `X-Frame-Options: DENY` (contra clickjacking), `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, `Strict-Transport-Security` e remoção do `X-Powered-By`. |
-| **Imagens de origem desconhecida** | O `next/image` só aceita imagens do servidor de arquivos do cardápio. |
+| **Imagens de origem desconhecida** | O `next/image` só aceita imagens do próprio site (`public/marca/`), nenhum domínio externo é liberado. |
 | **Busca por slug duplicado** | O `slug` do restaurante é único no banco. |
 
 **Limitação conhecida:** como no projeto original, quem souber o CPF de outra pessoa consegue ver os pedidos dela. Num sistema real, eu adicionaria confirmação por código via SMS ou e-mail antes de mostrar os pedidos.
@@ -66,7 +68,13 @@ Para o pagamento, crie uma conta no Stripe, use as chaves de **teste** (`sk_test
 
 ## 📸 Telas
 
-<!-- Prints em tests/prints/ após rodar o teste, ou em docs/ -->
+| Boas-vindas | Cardápio | Produto | Meus pedidos |
+|---|---|---|---|
+| ![Boas-vindas](docs/01-boas-vindas.png) | ![Cardápio](docs/02-cardapio.png) | ![Produto](docs/03-produto.png) | ![Meus pedidos](docs/06-meus-pedidos.png) |
+
+### Marca própria
+
+O curso usa a marca e as fotos de uma rede de fast food real. Para publicar o projeto, troquei tudo por uma **marca fictícia**: logo, capa e ilustrações de cada produto foram desenhados em vetor por [`scripts/gerar-marca.py`](scripts/gerar-marca.py), e os nomes e descrições do cardápio são inventados. O app também tem manifest e ícone, então pode ser instalado no celular.
 
 ## 🎓 Certificado
 
@@ -74,4 +82,4 @@ Bootcamp Self Checkout — Full Stack Club · 18 horas · concluído em 21/12/20
 
 ## 🙏 Créditos
 
-Layout (Figma), cardápio e estrutura base do projeto: Full Stack Club / Full Stack Week. Nome, adaptações e melhorias de segurança: Anderson.
+Layout (Figma) e estrutura base do projeto: Full Stack Club / Full Stack Week. Marca própria, cardápio, adaptações, deploy e melhorias de segurança: Anderson. Projeto de estudo, sem vínculo com nenhuma rede de restaurantes.

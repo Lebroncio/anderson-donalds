@@ -7,12 +7,116 @@ const prismaClient = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
 });
 
+// Marca própria (fictícia): nomes, descrições e ilustrações em public/marca/,
+// desenhadas por scripts/gerar-marca.py. Nada de marcas de terceiros.
+const BRAND_ASSETS = "/marca/";
+
+const menu = [
+  {
+    category: "Combos",
+    products: [
+      {
+        name: "Combo Duplo da Casa",
+        description:
+          "Dois hambúrgueres de carne bovina, queijo cheddar, alface, tomate e molho da casa no pão com gergelim. Acompanha batata média e refrigerante.",
+        price: 39.9,
+        image: "combo-duplo.svg",
+        ingredients: ["Pão com gergelim", "2 hambúrgueres bovinos", "Queijo cheddar", "Alface", "Tomate", "Molho da casa"],
+      },
+      {
+        name: "Combo Bacon Crocante",
+        description:
+          "Hambúrguer bovino, bacon crocante, cheddar cremoso e cebola caramelizada no pão brioche. Acompanha batata média e refrigerante.",
+        price: 41.5,
+        image: "combo-bacon.svg",
+        ingredients: ["Pão brioche", "Hambúrguer bovino", "Bacon crocante", "Cheddar cremoso", "Cebola caramelizada"],
+      },
+      {
+        name: "Combo Frango Crispy",
+        description:
+          "Filé de frango empanado e crocante, maionese de ervas, alface e tomate no pão brioche. Acompanha batata média e refrigerante.",
+        price: 39.9,
+        image: "combo-frango.svg",
+        ingredients: ["Pão brioche", "Filé de frango empanado", "Maionese de ervas", "Alface", "Tomate"],
+      },
+      {
+        name: "Combo Cheddar Melt",
+        description:
+          "Hambúrguer bovino coberto com muito cheddar derretido e cebola na chapa no pão australiano. Acompanha batata média e refrigerante.",
+        price: 36.2,
+        image: "combo-cheddar.svg",
+        ingredients: ["Pão australiano", "Hambúrguer bovino", "Cheddar derretido", "Cebola na chapa"],
+      },
+    ],
+  },
+  {
+    category: "Lanches",
+    products: [
+      {
+        name: "Clássico da Casa",
+        description:
+          "Dois hambúrgueres de carne bovina, alface, queijo, picles, cebola e o molho da casa no pão com gergelim.",
+        price: 29.9,
+        image: "lanche-classico.svg",
+        ingredients: ["Pão com gergelim", "2 hambúrgueres bovinos", "Alface", "Queijo", "Picles", "Cebola", "Molho da casa"],
+      },
+      {
+        name: "Duplo Cheddar",
+        description: "Dois hambúrgueres grandes, duas fatias de cheddar, cebola, picles, ketchup e mostarda.",
+        price: 31.5,
+        image: "lanche-duplo.svg",
+        ingredients: ["Pão com gergelim", "2 hambúrgueres grandes", "2 fatias de cheddar", "Cebola", "Picles", "Ketchup", "Mostarda"],
+      },
+      {
+        name: "Cheddar Melt",
+        description: "Hambúrguer bovino, cheddar cremoso e cebola na chapa no pão australiano.",
+        price: 26.9,
+        image: "lanche-cheddar.svg",
+        ingredients: ["Pão australiano", "Hambúrguer bovino", "Cheddar cremoso", "Cebola na chapa"],
+      },
+      {
+        name: "Bacon Supremo",
+        description: "Hambúrguer bovino, bacon em fatias, queijo, alface, tomate e maionese no pão brioche.",
+        price: 28.9,
+        image: "lanche-bacon.svg",
+        ingredients: ["Pão brioche", "Hambúrguer bovino", "Bacon", "Queijo", "Alface", "Tomate", "Maionese"],
+      },
+    ],
+  },
+  {
+    category: "Fritas",
+    products: [
+      { name: "Batata Frita Grande", description: "Batata frita crocante e sequinha, porção grande.", price: 10.9, image: "fritas-grande.svg", ingredients: [] },
+      { name: "Batata Frita Média", description: "Batata frita crocante e sequinha, porção média.", price: 9.9, image: "fritas-media.svg", ingredients: [] },
+      { name: "Batata Frita Pequena", description: "Batata frita crocante e sequinha, porção pequena.", price: 5.9, image: "fritas-pequena.svg", ingredients: [] },
+    ],
+  },
+  {
+    category: "Bebidas",
+    products: [
+      { name: "Refrigerante de Cola", description: "Refrigerante sabor cola, 500 ml, bem gelado.", price: 5.9, image: "refri-cola.svg", ingredients: [] },
+      { name: "Refrigerante de Laranja", description: "Refrigerante sabor laranja, 500 ml, bem gelado.", price: 5.9, image: "refri-laranja.svg", ingredients: [] },
+      { name: "Água Mineral", description: "Água mineral sem gás, 500 ml.", price: 2.9, image: "agua.svg", ingredients: [] },
+    ],
+  },
+  {
+    category: "Sobremesas",
+    products: [
+      { name: "Casquinha de Baunilha", description: "Sorvete de baunilha na casquinha crocante.", price: 3.9, image: "casquinha-baunilha.svg", ingredients: [] },
+      { name: "Casquinha de Chocolate", description: "Sorvete de chocolate na casquinha crocante.", price: 3.9, image: "casquinha-chocolate.svg", ingredients: [] },
+      { name: "Casquinha Mista", description: "Sorvete de baunilha e chocolate na casquinha crocante.", price: 2.9, image: "casquinha-mista.svg", ingredients: [] },
+    ],
+  },
+];
+
 const main = async () => {
-  // Só popula um banco vazio: no deploy o seed roda a cada build e não pode
-  // apagar os pedidos de clientes. Para recriar tudo, use SEED_RESET=1.
-  const existing = await prismaClient.restaurant.count();
-  if (existing > 0 && process.env.SEED_RESET !== "1") {
-    console.log("Seed ignorado: o banco já tem dados.");
+  // O seed roda a cada deploy e não pode apagar pedidos de clientes:
+  // só recria os dados se o banco estiver vazio, se ainda tiver o cardápio
+  // antigo (antes da marca própria) ou se SEED_RESET=1.
+  const current = await prismaClient.restaurant.findFirst();
+  const hasCurrentBrand = current?.avatarImageUrl?.startsWith(BRAND_ASSETS);
+  if (current && hasCurrentBrand && process.env.SEED_RESET !== "1") {
+    console.log("Seed ignorado: o banco já tem o cardápio atual.");
     return;
   }
   await prismaClient.$transaction(async (tx: any) => {
@@ -21,306 +125,26 @@ const main = async () => {
       data: {
         name: "Anderson Donalds",
         slug: "anderson-donalds",
-        description: "O melhor fast food do mundo",
-        avatarImageUrl:
-          "https://u9a6wmr3as.ufs.sh/f/jppBrbk0cChQvcNP9rHlEJu1vCY5kLqzjf29HKaeN78Z6pRy",
-        coverImageUrl:
-          "https://u9a6wmr3as.ufs.sh/f/jppBrbk0cChQac8bHYlkBUjlHSKiuseLm2hIFzVY0OtxEPnw",
+        description: "Hambúrgueres artesanais, rápidos e saborosos",
+        avatarImageUrl: `${BRAND_ASSETS}logo.svg`,
+        coverImageUrl: `${BRAND_ASSETS}capa.svg`,
       },
     });
-    const combosCategory = await tx.menuCategory.create({
-      data: {
-        name: "Combos",
-        restaurantId: restaurant.id,
-      },
-    });
-    await tx.product.createMany({
-      data: [
-        {
-          name: "McOferta Média Big Mac Duplo",
-          description:
-            "Quatro hambúrgueres (100% carne bovina), alface americana, queijo fatiado sabor cheddar, molho especial, cebola, picles e pão com gergilim, acompanhamento e bebida.",
-          price: 39.9,
-          imageUrl:
-            "https://u9a6wmr3as.ufs.sh/f/jppBrbk0cChQaHB8tslkBUjlHSKiuseLm2hIFzVY0OtxEPnw",
-          menuCategoryId: combosCategory.id,
+    for (const section of menu) {
+      const category = await tx.menuCategory.create({
+        data: { name: section.category, restaurantId: restaurant.id },
+      });
+      await tx.product.createMany({
+        data: section.products.map(({ image, ...product }) => ({
+          ...product,
+          imageUrl: `${BRAND_ASSETS}${image}`,
+          menuCategoryId: category.id,
           restaurantId: restaurant.id,
-          ingredients: [
-            "Pão com gergilim",
-            "Hambúrguer de carne 100% bovina",
-            "Alface americana",
-            "Queijo fatiado sabor cheddar",
-            "Molho especial",
-            "Cebola",
-            "Picles",
-          ],
-        },
-        {
-          name: "Novo Brabo Melt Onion Rings",
-          description:
-            "Dois hambúrgueres de carne 100% bovina, méquinese, a exclusiva maionese especial com sabor de carne defumada, onion rings, fatias de bacon, queijo processado sabor cheddar, o delicioso molho lácteo com queijo tipo cheddar tudo isso no pão tipo brioche trazendo uma explosão de sabores pros seus dias de glória! Acompanhamento e Bebida.",
-          price: 41.5,
-          imageUrl:
-            "https://u9a6wmr3as.ufs.sh/f/jppBrbk0cChQeGQofnEPyQaHEV2WL8rGUs41oMICtYfNkphl",
-          menuCategoryId: combosCategory.id,
-          restaurantId: restaurant.id,
-          ingredients: [
-            "Pão tipo brioche",
-            "Hambúrguer de carne 100% bovina",
-            "Méquinese",
-            "Maionese especial com sabor de carne defumada",
-            "Onion rings",
-            "Fatias de bacon",
-            "Queijo processado sabor cheddar",
-            "Molho lácteo com queijo tipo cheddar",
-          ],
-        },
-        {
-          name: "McCrispy Chicken Elite",
-          description:
-            "Composto por pão tipo brioche com batata, molho Honey&Fire, bacon em fatias, alface, tomate, queijo sabor cheddar e carne 100% de peito de frango, temperada e empanada, acompanhamento e bebida.",
-          price: 39.9,
-          imageUrl:
-            "https://u9a6wmr3as.ufs.sh/f/jppBrbk0cChQr12aTqPo3SsGjBJCaM7yhxnbDlXeL5N9dckv",
-          menuCategoryId: combosCategory.id,
-          restaurantId: restaurant.id,
-          ingredients: [
-            "Pão tipo brioche",
-            "Batata",
-            "Molho Honey&Fire",
-            "Bacon em fatias",
-            "Alface",
-            "Tomate",
-            "Queijo sabor cheddar",
-            "Carne 100% de peito de frango",
-          ],
-        },
-        {
-          name: "Duplo Cheddar McMelt",
-          description:
-            "Dois hambúrgueres (100% carne bovina), molho lácteo com queijo tipo cheddar, cebola ao molho shoyu e pão escuro com gergelim, acompanhamento e bebida.",
-          price: 36.2,
-          imageUrl:
-            "https://u9a6wmr3as.ufs.sh/f/jppBrbk0cChQWdq0w8niS9XCLQu7Nb4jvBYZze16goaOqsKR",
-          menuCategoryId: combosCategory.id,
-          restaurantId: restaurant.id,
-          ingredients: [
-            "Pão escuro com gergelim",
-            "Hambúrguer de carne 100% bovina",
-            "Molho lácteo com queijo tipo cheddar",
-            "Cebola ao molho shoyu",
-          ],
-        },
-      ],
-    });
-    const hamburguersCategory = await tx.menuCategory.create({
-      data: {
-        name: "Lanches",
-        restaurantId: restaurant.id,
-      },
-    });
-    await tx.product.createMany({
-      data: [
-        {
-          name: "Big Mac",
-          description:
-            "Quatro hambúrgueres (100% carne bovina), alface americana, queijo fatiado sabor cheddar, molho especial, cebola, picles e pão com gergilim, acompanhamento e bebida.",
-          ingredients: [
-            "Pão com gergilim",
-            "Hambúrguer de carne 100% bovina",
-            "Alface americana",
-            "Queijo fatiado sabor cheddar",
-            "Molho especial",
-            "Cebola",
-            "Picles",
-          ],
-          price: 39.9,
-          imageUrl:
-            "https://u9a6wmr3as.ufs.sh/f/jppBrbk0cChQKfI6fivqActTvBGLXfQe4a8CJ6d3HiR7USPK",
-          menuCategoryId: hamburguersCategory.id,
-          restaurantId: restaurant.id,
-        },
-        {
-          name: "Duplo Quarterão",
-          description:
-            "Dois hambúrgueres de carne 100% bovina, méquinese, a exclusiva maionese especial com sabor de carne defumada, onion rings, fatias de bacon, queijo processado sabor cheddar, o delicioso molho lácteo com queijo tipo cheddar tudo isso no pão tipo brioche trazendo uma explosão de sabores pros seus dias de glória! Acompanhamento e Bebida.",
-          ingredients: [
-            "Pão tipo brioche",
-            "Hambúrguer de carne 100% bovina",
-            "Méquinese",
-            "Maionese especial com sabor de carne defumada",
-            "Onion rings",
-            "Fatias de bacon",
-            "Queijo processado sabor cheddar",
-            "Molho lácteo com queijo tipo cheddar",
-          ],
-          price: 41.5,
-          imageUrl:
-            "https://u9a6wmr3as.ufs.sh/f/jppBrbk0cChQ99rtECuYaDgmA4VujBU0wKn2ThXJvF3LHfyc",
-          menuCategoryId: hamburguersCategory.id,
-          restaurantId: restaurant.id,
-        },
-        {
-          name: "McMelt",
-          description:
-            "Composto por pão tipo brioche com batata, molho Honey&Fire, bacon em fatias, alface, tomate, queijo sabor cheddar e carne 100% de peito de frango, temperada e empanada, acompanhamento e bebida.",
-          ingredients: [
-            "Pão tipo brioche",
-            "Batata",
-            "Molho Honey&Fire",
-            "Bacon em fatias",
-            "Alface",
-            "Tomate",
-            "Queijo sabor cheddar",
-            "Carne 100% de peito de frango",
-          ],
-          price: 39.9,
-          imageUrl:
-            "https://u9a6wmr3as.ufs.sh/f/jppBrbk0cChQUY0VlDTmvPeJLoyOjzNsMqFdxUI423nBl6br",
-          menuCategoryId: hamburguersCategory.id,
-          restaurantId: restaurant.id,
-        },
-        {
-          name: "McNífico Bacon",
-          description:
-            "Dois hambúrgueres (100% carne bovina), molho lácteo com queijo tipo cheddar, cebola ao molho shoyu e pão escuro com gergelim, acompanhamento e bebida.",
-          ingredients: [
-            "Pão escuro com gergelim",
-            "Hambúrguer de carne 100% bovina",
-            "Molho lácteo com queijo tipo cheddar",
-            "Cebola ao molho shoyu",
-          ],
-          price: 36.2,
-          imageUrl:
-            "https://u9a6wmr3as.ufs.sh/f/jppBrbk0cChQBBmifbjzEVXRoycAtrP9vH45bZ6WDl3QF0a1",
-          menuCategoryId: hamburguersCategory.id,
-          restaurantId: restaurant.id,
-        },
-      ],
-    });
-    const frenchFriesCategory = await tx.menuCategory.create({
-      data: {
-        name: "Fritas",
-        restaurantId: restaurant.id,
-      },
-    });
-    await tx.product.createMany({
-      data: [
-        {
-          name: "Fritas Grande",
-          description: "Batatas fritas crocantes e sequinhas. Vem bastante!",
-          ingredients: [],
-          price: 10.9,
-          imageUrl:
-            "https://u9a6wmr3as.ufs.sh/f/jppBrbk0cChQNd3jSNrcJroaszwjUAlM6iSO5ZTx2HV70t31",
-          menuCategoryId: frenchFriesCategory.id,
-          restaurantId: restaurant.id,
-        },
-        {
-          name: "Fritas Média",
-          description:
-            "Batatas fritas crocantes e sequinhas. Vem uma média quantidade!",
-          ingredients: [],
-          price: 9.9,
-          imageUrl:
-            "https://u9a6wmr3as.ufs.sh/f/jppBrbk0cChQ7Y6lv9tkc0L9oMIXZsFJtwnBh2KCz3y6uSW1",
-          menuCategoryId: frenchFriesCategory.id,
-          restaurantId: restaurant.id,
-        },
-        {
-          name: "Fritas Pequena",
-          description:
-            "Batatas fritas crocantes e sequinhas. Vem pouquinho (é bom pra sua dieta)!",
-          ingredients: [],
-          price: 5.9,
-          imageUrl:
-            "https://u9a6wmr3as.ufs.sh/f/jppBrbk0cChQ5toOZxYa1oARJCUGh4EY3x8NjXHtvZ7lnVfw",
-          menuCategoryId: frenchFriesCategory.id,
-          restaurantId: restaurant.id,
-        },
-      ],
-    });
-    const drinksCategory = await tx.menuCategory.create({
-      data: {
-        name: "Bebidas",
-        restaurantId: restaurant.id,
-      },
-    });
-    await tx.product.createMany({
-      data: [
-        {
-          name: "Coca-cola",
-          description: "Coca-cola gelada para acompanhar seu lanche.",
-          ingredients: [],
-          price: 5.9,
-          imageUrl:
-            "https://u9a6wmr3as.ufs.sh/f/jppBrbk0cChQJS1b33q29eEsh0CVmOywrqx1UPnJpRGcHN5v",
-          menuCategoryId: drinksCategory.id,
-          restaurantId: restaurant.id,
-        },
-        {
-          name: "Fanta Laranja",
-          description: "Fanta Laranja gelada para acompanhar seu lanche.",
-          ingredients: [],
-          price: 5.9,
-          imageUrl:
-            "https://u9a6wmr3as.ufs.sh/f/jppBrbk0cChQW7Kxm9gniS9XCLQu7Nb4jvBYZze16goaOqsK",
-          menuCategoryId: drinksCategory.id,
-          restaurantId: restaurant.id,
-        },
-        {
-          name: "Água Mineral",
-          description: "A bebida favorita do Cristiano Ronaldo.",
-          ingredients: [],
-          price: 2.9,
-          imageUrl:
-            "https://u9a6wmr3as.ufs.sh/f/jppBrbk0cChQ7i05S5tkc0L9oMIXZsFJtwnBh2KCz3y6uSW1",
-          menuCategoryId: drinksCategory.id,
-          restaurantId: restaurant.id,
-        },
-      ],
-    });
-    const desertsCategory = await tx.menuCategory.create({
-      data: {
-        name: "Sobremesas",
-        restaurantId: restaurant.id,
-      },
-    });
-    await tx.product.createMany({
-      data: [
-        {
-          name: "Casquinha de Baunilha",
-          description: "Casquinha de sorvete sabor baunilha.",
-          ingredients: [],
-          price: 3.9,
-          imageUrl:
-            "https://u9a6wmr3as.ufs.sh/f/jppBrbk0cChQtfuQrAKkI75oJfPT0crZxvX82ui9qV3hLFdY",
-          menuCategoryId: desertsCategory.id,
-          restaurantId: restaurant.id,
-        },
-        {
-          name: "Casquinha de Chocolate",
-          description: "Casquinha de sorvete sabor chocolate.",
-          ingredients: [],
-          price: 3.9,
-          imageUrl:
-            "https://u9a6wmr3as.ufs.sh/f/jppBrbk0cChQBH21ijzEVXRoycAtrP9vH45bZ6WDl3QF0a1M",
-          menuCategoryId: desertsCategory.id,
-          restaurantId: restaurant.id,
-        },
-        {
-          name: "Casquinha de Mista",
-          description: "Casquinha de sorvete sabor baunilha e chocolate.",
-          ingredients: [],
-          price: 2.9,
-          imageUrl:
-            "https://u9a6wmr3as.ufs.sh/f/jppBrbk0cChQ4rBrtULypXmR6JiWuhzS8ALjVkrF3yfatC7E",
-          menuCategoryId: desertsCategory.id,
-          restaurantId: restaurant.id,
-        },
-      ],
-    });
+        })),
+      });
+    }
   });
+  console.log("Seed concluído: cardápio da marca própria criado.");
 };
 
 main()

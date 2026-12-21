@@ -19,10 +19,6 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/**/*": ["./node_modules/.prisma/client/**/*"],
   },
-  images: {
-    // Só aceita imagens do servidor de arquivos usado pelo cardápio.
-    remotePatterns: [{ protocol: "https", hostname: "u9a6wmr3as.ufs.sh" }],
-  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

@@ -18,8 +18,8 @@ with sync_playwright() as p:
     expect(page.get_by_text("Combos").first).to_be_visible()
     page.screenshot(path="tests/prints/02-cardapio.png")
 
-    page.get_by_role("link", name=re.compile("McOferta Média Big Mac Duplo")).click()
-    expect(page.get_by_role("heading", name="McOferta Média Big Mac Duplo")).to_be_visible()
+    page.get_by_role("link", name=re.compile("Combo Duplo da Casa")).click()
+    expect(page.get_by_role("heading", name="Combo Duplo da Casa")).to_be_visible()
     page.get_by_role("button", name="Aumentar quantidade").click()
     page.screenshot(path="tests/prints/03-produto.png")
     page.get_by_role("button", name="Adicionar à sacola").click()
