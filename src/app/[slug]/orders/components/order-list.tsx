@@ -26,12 +26,16 @@ interface OrderListProps {
 
 const STATUS_LABEL: Record<OrderStatus, string> = {
   PENDING: "Pendente",
+  PAYMENT_CONFIRMED: "Pagamento confirmado",
+  PAYMENT_FAILED: "Pagamento não concluído",
   IN_PREPARATION: "Em preparo",
   FINISHED: "Finalizado",
 };
 
 const STATUS_CLASS: Record<OrderStatus, string> = {
   PENDING: "bg-gray-200 text-gray-500",
+  PAYMENT_CONFIRMED: "bg-green-100 text-green-700",
+  PAYMENT_FAILED: "bg-red-100 text-red-700",
   IN_PREPARATION: "bg-yellow-100 text-yellow-700",
   FINISHED: "bg-green-500 text-white",
 };

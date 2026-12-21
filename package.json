@@ -6,7 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "postinstall": "prisma generate",
+    "test:e2e": "python3 tests/e2e_pedido.py",
+    "test:webhook": "node tests/webhook-assinatura.js"
   },
   "prisma": {
     "seed": "ts-node ./prisma/seed.ts"
@@ -33,6 +36,7 @@
     "react-hook-form": "^7.94.0",
     "react-number-format": "^5.4.5",
     "sonner": "^2.0.8",
+    "stripe": "^23.4.0",
     "tailwind-merge": "^3.0.1",
     "tailwindcss-animate": "^1.0.7",
     "vaul": "^1.1.2",

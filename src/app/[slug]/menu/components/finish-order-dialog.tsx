@@ -30,6 +30,7 @@ import {
 import { Input } from "@/components/ui/input";
 
 import { createOrder } from "../actions/create-order";
+import { createStripeCheckout } from "../actions/create-stripe-checkout";
 import { CartContext } from "../contexts/cart";
 import { isValidCpf } from "../helpers/cpf";
 
@@ -70,7 +71,7 @@ const FinishOrderDialog = ({ open, onOpenChange }: FinishOrderDialogProps) => {
     }
     startTransition(async () => {
       try {
-        await createOrder({
+        const { orderId } = await createOrder({
           slug,
           customerName: data.name,
           customerCpf: data.cpf,
@@ -78,6 +79,12 @@ const FinishOrderDialog = ({ open, onOpenChange }: FinishOrderDialogProps) => {
           products: products.map((p) => ({ id: p.id, quantity: p.quantity })),
         });
         clearCart();
+        // Com o Stripe configurado, segue para a página de pagamento.
+        const checkoutUrl = await createStripeCheckout({ slug, orderId });
+        if (checkoutUrl) {
+          window.location.href = checkoutUrl;
+          return;
+        }
         onOpenChange(false);
         toggleCart();
         toast.success("Pedido realizado com sucesso!");
