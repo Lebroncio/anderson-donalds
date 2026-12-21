@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 
 import { db } from "@/lib/prisma";
 
+import CartSummary from "./components/cart-summary";
 import RestaurantCategories from "./components/categories";
 import RestaurantHeader from "./components/header";
 
@@ -36,9 +37,10 @@ const RestaurantMenuPage = async ({
   if (!restaurant) return notFound();
 
   return (
-    <div>
+    <div className="pb-20">
       <RestaurantHeader restaurant={restaurant} />
       <RestaurantCategories restaurant={restaurant} />
+      <CartSummary />
     </div>
   );
 };
